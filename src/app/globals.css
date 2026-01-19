@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #3A3A3A;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #ffffff;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Poppins", sans-serif;
+}
+
+/* Override utility-like classes used across the app to ensure consistent UI */
+/* Make primary background elements use modal/form background (white) */
+.bg-primary {
+  background-color: var(--modal-bg, #ffffff) !important;
+}
+
+/* Make primary text use the requested gray color */
+.text-primary {
+  color: var(--color-text-gray, #6B7280) !important;
+}
+
+/* Utility for black text when needed */
+.text-black {
+  color: #000000 !important;
+}
+
+/* Ensure form and modal containers are white by default */
+.modal-bg {
+  background-color: var(--modal-bg, #ffffff) !important;
+}
+
+/* =================================================================== */
+
+/* opacityGradient background */
+.background-opacityGradient {
+  background-image: var(--gradient-background-color);
+}
+
+.border-opacity {
+  border-color: var(--gradient-background-color);
+}
+
+.background-gradient {
+  background-image: var(--gardient-background-dark);
+}
+
+.backgroundColor {
+  background-color: var(--gradient-background-dark);
+}
+
+
+/* all color variables */
+@theme {
+  --color-primary: var(--color-primary);
+  --color-secondary: var(--color-secondary);
+  --color-main-green: var(--color-main-green);
+  --color-dark: var(--color-dark);
+  --color-gray: var(--color-gray);
+  --color-bg-gray: var(--color-bg-gray);
+  --color-border-gray: var(--color-border-gray);
+  --color-dark-gray: var(--color-dark-gray);
+  --color-red: var(--color-red);
+  --color-green: var(--color-green);
+  --color-border-color: var(--color-border-color);
+  --color-text-gray: var(--color-text-gray);
+  --color-text-dark: var(--color-text-dark);
+  --color-opposite-color: var(--color-opposite-color);
+}
+
+/* Text color utilities */
+.text-gray {
+  color: var(--color-gray);
+}
+
+.text-text-gray {
+  color: var(--color-text-gray);
+}
+
+.text-dark-text {
+  color: var(--color-text-dark);
+}
+
+/* for the phone input */
+.form-control {
+  border: none !important;
+}
+
+.selected-flag {
+  border: none !important;
+}
+
+.flag-dropdown {
+  border: none !important;
+  background: none !important;
+}
+
+.PhoneInputCountryIcon {
+  border: none !important;
+  background: transparent !important;
+}
+
+.special-label {
+  display: none !important;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
+}
+
+/* StoryCarousel.css or globals.css */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* globals.css */
+::-webkit-scrollbar {
+  width: 7px;
+  /* or your preferred width */
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.2);
+  /* or your color */
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+
+.pac-container {
+  z-index: 9999 !important;
+}
