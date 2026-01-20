@@ -6,6 +6,7 @@ import { hideModal } from "../store/Slice/ModalsSlice";
 import CustomDialog from "../components/CustomDialog";
 import { useReceivedGifts } from "../store/api/getReceivedGifts";
 import { ClipLoader } from "react-spinners";
+import { convertUrlToDomain, getImageUrl } from "../utils/convertMediaUrl";
 
 function MyGifts() {
   const open = useAppSelector((state) => state.modals.MyGifts);
@@ -84,7 +85,7 @@ function MyGifts() {
               <div className="flex gap-3 items-center">
                 <div className="w-10 h-10 rounded-full overflow-hidden">
                   <Image
-                    src={gift.sender?.profile_pic || "/default-avatar.png"}
+                    src={getImageUrl(convertUrlToDomain(gift.sender?.profile_pic), "/default-avatar.png")}
                     alt="sender"
                     width={48}
                     height={48}
@@ -100,7 +101,7 @@ function MyGifts() {
               {/* Gift */}
               <div className="flex flex-col items-center gap-2">
                 <Image
-                  src={gift.Gift?.gift_thumbnail || "/default-gift.png"}
+                  src={convertUrlToDomain(gift.Gift?.gift_thumbnail) || "/default-gift.png"}
                   alt={gift.Gift?.name || "gift"}
                   width={28}
                   height={28}

@@ -7,6 +7,7 @@ import { setUserId } from "@/app/store/Slice/UserIdHashtagIdSlice";
 import { useRouter } from "next/navigation";
 import RoundedShimmer from "../Shimmer/RoundedShimmer";
 import Image from "next/image";
+import { convertUrlToDomain, getImageUrl } from "@/app/utils/convertMediaUrl";
 
 interface User {
   user_id: number;
@@ -103,7 +104,7 @@ function SuggestedAccounts() {
             >
               <div className="rounded-full w-[40px] h-[40px] overflow-hidden">
                 <Image
-                  src={user.profile_pic}
+                  src={getImageUrl(convertUrlToDomain(user.profile_pic), "/default-avatar.svg")}
                   alt={user.user_name}
                   className="w-full h-full object-cover rounded-full"
                   width={60}

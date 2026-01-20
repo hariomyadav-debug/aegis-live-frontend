@@ -14,6 +14,7 @@ import useApiPost from "@/app/hooks/postData";
 import { MdKeyboardArrowLeft } from "react-icons/md";
 import { useRouter } from "next/navigation";
 import { Reel } from "../types/Reels";
+import { convertUrlToDomain, getImageUrl } from "../utils/convertMediaUrl";
 
 function MusicReels() {
   const dispatch = useAppDispatch();
@@ -118,7 +119,7 @@ function MusicReels() {
                   >
                     <div className="relative rounded-lg overflow-hidden h-[250px] bg-dark">
                       <video
-                        src={reel.Media[0]?.media_location}
+                        src={convertUrlToDomain(reel.Media[0]?.media_location)}
                         className="h-full w-full object-cover"
                         playsInline
                         autoPlay
@@ -135,7 +136,7 @@ function MusicReels() {
                     </div>
                     <div className="flex gap-2 place-items-center cursor-pointer">
                       <Image
-                        src={reel.User.profile_pic}
+                        src={getImageUrl(convertUrlToDomain(reel.User.profile_pic))}
                         className="w-5.5 h-5.5 rounded-full object-cover"
                         alt={reel.User.user_name}
                         width={22}

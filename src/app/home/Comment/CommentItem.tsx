@@ -9,6 +9,7 @@ import useApiPost from "@/app/hooks/postData";
 import { LikeUnlikeResponse } from "@/app/types/ResTypes";
 import { toast } from "react-toastify";
 import { formatTimeAgo } from "@/app/components/formatDates/formatTimeAgo";
+import { convertUrlToDomain, getImageUrl } from "@/app/utils/convertMediaUrl";
 
 interface Props {
   record: Record;
@@ -100,7 +101,7 @@ export default function CommentItem({ record }: Props) {
       <div className="flex items-start gap-3">
         <div className="rounded-full w-8 h-8">
           <Image
-            src={record?.commenter?.profile_pic || "/default-avatar.svg"}
+            src={getImageUrl(convertUrlToDomain(record?.commenter?.profile_pic))}
             className="w-full h-full object-cover rounded-full"
             alt="profile"
             width={40}
@@ -184,7 +185,7 @@ export default function CommentItem({ record }: Props) {
             <div key={reply?.comment_id} className="flex items-start gap-3">
               <div className="rounded-full w-8 h-8">
                 <Image
-                  src={reply?.commenter?.profile_pic || "/default-avatar.svg"}
+                  src={getImageUrl(convertUrlToDomain(reply?.commenter?.profile_pic))}
                   className="w-full h-full object-cover"
                   alt="profile"
                   width={30}

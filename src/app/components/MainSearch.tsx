@@ -18,6 +18,7 @@ import { triggerReelsRefresh } from "../store/Slice/fetchFollowReelsSlice";
 import { setUserId } from "../store/Slice/UserIdHashtagIdSlice";
 import { RxCross2 } from "react-icons/rx";
 import { UserRecord } from "../types/ResTypes";
+import { convertUrlToDomain, getImageUrl } from "../utils/convertMediaUrl";
 
 function MainSearch() {
   const dispatch = useAppDispatch();
@@ -274,7 +275,7 @@ function MainSearch() {
                   >
                     <div className="rounded-full w-[40px] h-[40px] overflow-hidden bg-gray-200">
                       <Image
-                        src={account.profile_pic || "/default-avatar.png"}
+                        src={getImageUrl(convertUrlToDomain(account.profile_pic), "/default-avatar.png")}
                         alt={account.user_name}
                         className="w-full h-full object-cover"
                         width={60}

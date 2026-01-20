@@ -24,6 +24,7 @@ import SelectOption from "./ReportBlockUser/SelectOption";
 import { useUserProfile } from "@/app/store/api/updateUser";
 import { useTransactionConfQuery } from "@/app/store/api/getTransactionConf";
 import { setChatId } from "@/app/store/Slice/setChatIdMessageLoading";
+import { convertUrlToDomain, getImageUrl } from "@/app/utils/convertMediaUrl";
 
 interface ProfileHeaderProps {
   userId?: string;
@@ -202,7 +203,7 @@ function ProfileHeader({ userId, isMyProfile = false }: ProfileHeaderProps) {
         ) : (
           <div className="relative w-24 h-24 sm:w-40 sm:h-40 rounded-full overflow-hidden">
             <Image
-              src={user?.profile_pic || "/default-avatar.svg"}
+              src={getImageUrl(convertUrlToDomain(user?.profile_pic))}
               alt="Profile Picture"
               fill
               unoptimized={true}

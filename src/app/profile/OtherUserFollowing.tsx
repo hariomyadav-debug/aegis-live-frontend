@@ -12,6 +12,7 @@ import { toast } from "react-toastify";
 import Image from "next/image";
 import Cookies from "js-cookie";
 import CustomDialog from "../components/CustomDialog";
+import { convertUrlToDomain, getImageUrl } from "../utils/convertMediaUrl";
 import {
   setFollowing,
   appendFollowing,
@@ -205,7 +206,7 @@ function OtherUserFollowing() {
                       >
                         <div className="rounded-full w-[40px] h-[40px] overflow-hidden bg-gray-200">
                           <Image
-                            src={user?.profile_pic || "/default-avatar.svg"}
+                            src={getImageUrl(convertUrlToDomain(user?.profile_pic), "/default-avatar.svg")}
                             className="w-full h-full object-cover"
                             alt={user?.user_name || "user"}
                             width={60}

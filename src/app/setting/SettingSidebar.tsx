@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useUserProfile } from "../store/api/updateUser";
 import Cookies from "js-cookie";
 import SettingSidebarOptions from "./SettingSidebarOptions";
+import { convertUrlToDomain, getImageUrl } from "../utils/convertMediaUrl";
 
 export default function SettingSidebar({
   onBack,
@@ -46,7 +47,7 @@ export default function SettingSidebar({
         <div className="flex flex-col items-center py-6">
           <div className="w-24 h-24 rounded-full overflow-hidden">
             <Image
-              src={userData?.data.profile_pic || "/default-avatar.svg"}
+              src={getImageUrl(convertUrlToDomain(userData?.data.profile_pic), "/default-avatar.svg")}
               width={128}
               height={128}
               alt="profile"

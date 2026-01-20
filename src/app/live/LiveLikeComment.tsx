@@ -20,6 +20,7 @@ import useApiPost from "../hooks/postData";
 import { showModal } from "../store/Slice/ModalsSlice";
 import { toast } from "react-toastify";
 import DemoComments from "./DemoComments";
+import { convertUrlToDomain, getImageUrl } from "../utils/convertMediaUrl";
 
 function LiveLikeComment() {
   const dispatch = useAppDispatch();
@@ -187,7 +188,7 @@ function LiveLikeComment() {
       >
         {/* my profile pic */}
         <Image
-          src={userData?.data.profile_pic || "/default-avatar.svg"}
+          src={getImageUrl(convertUrlToDomain(userData?.data.profile_pic))}
           alt={userData?.data.user_name || "me"}
           width={25}
           height={25}

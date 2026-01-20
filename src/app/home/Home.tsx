@@ -22,6 +22,7 @@ import {
 import DeleteSocial from "./DeleteSocial";
 import { toast } from "react-toastify";
 import { setMusicData } from "../store/Slice/ViewAudioSlice";
+import { convertUrlToDomain } from "../utils/convertMediaUrl";
 
 // Helper to safely get cookies
 const getCookie = (name: string): string | undefined => {
@@ -34,25 +35,6 @@ const getCookie = (name: string): string | undefined => {
     console.error('Error getting cookie:', error);
     return undefined;
   }
-};
-
-// Helper to convert old IP URLs to production domain
-const convertUrlToDomain = (url: string): string => {
-  if (!url) return url;
-  
-  // Convert old IP addresses to production domain
-  const oldIpPatterns = [
-    /http:\/\/151\.243\.116\.51:3000\//gi,
-    /http:\/\/151\.243\.116\.51:3002\//gi,
-    /http:\/\/192\.168\.0\.69:3005\//gi,
-  ];
-  
-  let convertedUrl = url;
-  oldIpPatterns.forEach(pattern => {
-    convertedUrl = convertedUrl.replace(pattern, 'https://aegislive.com/');
-  });
-  
-  return convertedUrl;
 };
 
 function Home() {

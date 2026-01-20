@@ -17,7 +17,8 @@ import ReelDetailsModal from "@/app/explore/SelectedReelModal";
 // Update the import path to the correct location of SkeletonReelCard
 import SkeletonReelCard from "../../components/Shimmer/SkeletonReelCard"; // shimmer
 import { Reel, SocialMediaResponse } from "@/app/types/Reels";
-import Cookies from 'js-cookie'
+import Cookies from 'js-cookie';
+import { convertUrlToDomain } from "@/app/utils/convertMediaUrl";
 import { usePathname } from "next/navigation";
 
 
@@ -105,7 +106,7 @@ const fetchReels = async (page = 1) => {
                 <div key={item.social_id} className="flex flex-col gap-1">
                   <div className="relative rounded-lg overflow-hidden h-[250px] bg-black">
                     <video
-                      src={item?.Media?.[0]?.media_location}
+                      src={convertUrlToDomain(item?.Media?.[0]?.media_location)}
                       className="h-full w-full object-cover cursor-pointer"
                       playsInline
                       autoPlay

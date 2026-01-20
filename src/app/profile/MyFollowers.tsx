@@ -16,6 +16,7 @@ import {
 } from "../store/Slice/FollowFollowingCount";
 import Image from "next/image";
 import CustomDialog from "../components/CustomDialog";
+import { convertUrlToDomain, getImageUrl } from "../utils/convertMediaUrl";
 import {
   setFollowers,
   appendFollowers,
@@ -205,7 +206,7 @@ function MyFollowers({ userId }: MyFollowersProps) {
                       >
                         <div className="rounded-full w-[40px] h-[40px] bg-gray-200">
                           <Image
-                            src={user.profile_pic || "/default-avatar.svg"}
+                            src={getImageUrl(convertUrlToDomain(user.profile_pic), "/default-avatar.svg")}
                             className="w-full h-full object-cover rounded-full"
                             alt={user.user_name || "user"}
                             height={40}

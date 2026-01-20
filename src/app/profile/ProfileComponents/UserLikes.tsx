@@ -14,6 +14,7 @@ import SkeletonReelCard from "@/app/components/Shimmer/SkeletonReelCard";
 import Cookies from "js-cookie";
 import { LikeListRes } from "@/app/types/ResTypes";
 import { usePathname } from "next/navigation";
+import { convertUrlToDomain } from "@/app/utils/convertMediaUrl";
 
 function UserLikes() {
   const { postData } = useApiPost();
@@ -105,7 +106,7 @@ function UserLikes() {
             <div key={idx} className="flex flex-col gap-1">
               <div className="relative rounded-lg overflow-hidden h-[250px] bg-dark">
                 <video
-                  src={item.Social.Media[0].media_location}
+                  src={convertUrlToDomain(item.Social.Media[0].media_location)}
                   className="h-full w-full object-cover"
                   playsInline
                   autoPlay

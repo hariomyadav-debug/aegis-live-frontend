@@ -18,6 +18,7 @@ import { setSelectedReelId } from "../store/Slice/SelectedReelDetail";
 import { BsThreeDots } from "react-icons/bs";
 import { PiMusicNotes } from "react-icons/pi";
 import { setMusicData } from "../store/Slice/ViewAudioSlice";
+import { convertUrlToDomain, getImageUrl } from "../utils/convertMediaUrl";
 
 interface ActionButtonsProps {
   reel: SocialRecord;
@@ -348,7 +349,7 @@ function ActionButtons({ reel, setReels, user_id }: ActionButtonsProps) {
       >
         <div className="rounded-full w-8.5 h-8.5">
           <Image
-            src={reel.User.profile_pic || "/default-avatar.svg"}
+            src={getImageUrl(convertUrlToDomain(reel.User.profile_pic))}
             alt="profile"
             height={30}
             className="rounded-full"

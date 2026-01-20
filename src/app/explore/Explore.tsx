@@ -13,6 +13,7 @@ import ReelDetailsModal from "./SelectedReelModal";
 // import ActionButtons from "./ActionButtons"; // Import ActionButtons
 import ActionButtons from "../home/ActionButtons";
 import { setCommentAddedFalse, setReelSharedFalse } from "../store/Slice/handleCommentCount";
+import { convertUrlToDomain, getImageUrl } from "../utils/convertMediaUrl";
 
 function Explore() {
   const { postData, loading } = useApiPost();
@@ -170,7 +171,7 @@ function Explore() {
                     }}
                   >
                     <video
-                      src={reel.Media[0]?.media_location}
+                      src={convertUrlToDomain(reel.Media[0]?.media_location)}
                       className="h-full w-full object-cover"
                       playsInline
                       autoPlay
@@ -188,7 +189,7 @@ function Explore() {
                   <div className="flex gap-2 place-items-center cursor-pointer">
                     <div className="rounded-full">
                       <Image
-                        src={reel.User.profile_pic}
+                        src={getImageUrl(convertUrlToDomain(reel.User.profile_pic))}
                         className="w-5.5 h-5.5 rounded-full object-cover"
                         alt={reel.User.user_name}
                         width={50}

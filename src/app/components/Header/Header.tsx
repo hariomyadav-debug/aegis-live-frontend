@@ -6,6 +6,7 @@ import ReelBoost from "../../../../public/ReelBoost/ReelBoost.png";
 import { HiPlus } from "react-icons/hi";
 import { useAppDispatch, useAppSelector } from "../../utils/hooks";
 import { showModal } from "../../store/Slice/ModalsSlice";
+import { convertUrlToDomain } from "../../utils/convertMediaUrl";
 import Cookies from "js-cookie";
 import { useUserProfile } from "../../store/api/updateUser";
 import RoundedShimmer from "../Shimmer/RoundedShimmer";
@@ -166,7 +167,7 @@ function Header() {
                             onClick={() => dispatch(showModal("LogoutProfile"))}
                           >
                             <Image
-                              src={userData?.data.profile_pic || "/default-avatar.svg"}
+                              src={convertUrlToDomain(userData?.data.profile_pic) || "/default-avatar.svg"}
                               className="w-full h-full object-cover rounded-full"
                               alt="profile"
                               width={25}

@@ -74,9 +74,9 @@ export function LiveKitProvider({ children }: { children: React.ReactNode }) {
 
       // Connect to room
       await newRoom.connect(
-        process.env.NEXT_PUBLIC_LIVEKIT_URL || "ws://localhost:7880",
-        token
-      );
+    "https://livekit.aegislive.com", // ✅ MUST BE DOMAIN
+    token
+  );
 
       setRoom(newRoom);
       setIsConnected(true);

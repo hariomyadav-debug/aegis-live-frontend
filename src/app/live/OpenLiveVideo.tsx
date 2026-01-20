@@ -9,9 +9,12 @@ import { Dialog } from "@mui/material";
 import { hideModal } from "../store/Slice/ModalsSlice";
 import VideoPlayer from "../components/VideoPlayer";
 import LiveLikeComment from "./LiveLikeComment";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { socketInstance } from "../socket/socket";
 import useLiveKit from "../hooks/useLiveKit";
+import usePeerId from "../hooks/usePeerId";
+import { requestLiveKitToken } from "../hooks/useLiveKitToken";
+import { useLiveKitRoom } from "../context/LiveKitContext";
 import Cookies from "js-cookie";
 import { IoIosArrowBack } from "react-icons/io";
 import Image from "next/image";
@@ -28,45 +31,74 @@ function OpenLiveVideo() {
   const activeResponse = useAppSelector((state) => state.live.liveEvents);
   const socket = socketInstance();
   const { participantName, isInitialized } = useLiveKit();
+  const peerId = usePeerId();
+  const { connectToRoom, disconnectFromRoom, isConnected } = useLiveKitRoom();
   const MyUserId = Cookies.get("AegisLive_user_id");
+  const [isConnecting, setIsConnecting] = useState(false);
 
-  //  useEffect(() => {
-  //     socket.on("activity_on_live");
+  // Handle LiveKit connection when dialog opens
+  useEffect(() => {
+    if (!open || !selectedLive || !socket_room_id || !peerId || !isInitialized) return;
 
-  //     return () => {
-  //       socket.off("activity_on_live");
-  //     };
-  //   }, [selectedLive, socket_room_id, dispatch]);
+    const connectToLiveKit = async () => {
+      try {
+        setIsConnecting(true);
 
-//   useEffect(() => {
-//   if (!open || !selectedLive || !socket_room_id || !peerId) return;
+       
 
-//   // join live event
-//   socket.emit("join_live", {
-//     socket_room_id,
-//     user_id: MyUserId,
-//     peer_id: peerId,
-//   });
+        
 
-//   const handleJoinLive = (data: JoinLive) => {
-//     dispatch(setJoinLiveResponse(data));
-//   };
+        // Request token from backend
+        const tokenResponse = await requestLiveKitToken({
+          roomName: socket_room_id,
+          userId: MyUserId || "anonymous",
+        });
 
-//   socket.on("join_live", handleJoinLive);
+        // Connect to LiveKit room
+        await connectToRoom(socket_room_id, peerId, tokenResponse.token);
 
-//   return () => {
-//     socket.off("join_live", handleJoinLive); // cleanup
-//   };
-// }, [open, selectedLive, socket_room_id, peerId, socket, MyUserId, dispatch]);
+        // Emit join_live event via socket
+        socket.emit("join_live", {
+          socket_room_id,
+          user_id: MyUserId,
+          peer_id: peerId,
+        });
+
+        setIsConnecting(false);
+      } catch (error) {
+         console.log(socket_room_id,"lokeshhhs");
+        console.log(MyUserId,"ettsttsts");
+        console.error("Failed to connect to LiveKit:", error);
+        setIsConnecting(false);
+      }
+    };
+
+    connectToLiveKit();
+
+    // Handle join_live response
+    const handleJoinLive = (data: JoinLive) => {
+      dispatch(setJoinLiveResponse(data));
+    };
+
+    socket.on("join_live", handleJoinLive);
+
+    return () => {
+      socket.off("join_live", handleJoinLive);
+    };
+  }, [open, selectedLive, socket_room_id, peerId, isInitialized, socket, MyUserId, dispatch, connectToRoom]);
+
+  // Handle dialog close and disconnect
+  const handleClose = async () => {
+    await disconnectFromRoom();
+    dispatch(hideModal("LivePopup"));
+    dispatch(clearSelectedLive());
+    dispatch(clearLiveEvents());
+  };
 
   return (
     <Dialog
       open={open}
-      onClose={() => {
-        dispatch(hideModal("LivePopup"));
-        dispatch(clearSelectedLive());
-        dispatch(clearLiveEvents());
-      }}
+      onClose={handleClose}
       fullWidth
       PaperProps={{
         sx: {
@@ -96,10 +128,7 @@ function OpenLiveVideo() {
             {/* back button */}
             <IoIosArrowBack
               className="text-primary text-lg drop-shadow-[0_1px_2px_rgba(0,0,0,3)]"
-              onClick={() => {
-                dispatch(hideModal("LivePopup"));
-                dispatch(clearLiveEvents());
-              }}
+              onClick={handleClose}
             />
 
             {/* username and profile */}

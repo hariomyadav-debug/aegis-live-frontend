@@ -2,6 +2,7 @@
 import React, { useEffect } from "react";
 import Image from "next/image";
 import { useAppDispatch, useAppSelector } from "@/app/utils/hooks";
+import { convertUrlToDomain } from "@/app/utils/convertMediaUrl";
 import {
   setGifts,
   appendGifts,
@@ -80,7 +81,7 @@ function UserGifts() {
               className="flex flex-col gap-3 justify-center border h-[180px] border-main-green/[0.36] place-items-center rounded-2xl"
             >
               <Image
-                src={gift.Gift.gift_thumbnail}
+                src={convertUrlToDomain(gift.Gift.gift_thumbnail)}
                 alt="gift"
                 width={100}
                 height={100}

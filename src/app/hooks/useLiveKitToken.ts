@@ -2,16 +2,15 @@
  * LiveKit Token Generation Service
  * Generates access tokens for LiveKit room connections
  * 
- * Note: This should ideally be called from your backend to keep API keys secure.
- * The backend should validate the user and room authorization before issuing tokens.
+ * Calls the backend endpoint to generate secure tokens.
+ * The backend validates the user and room authorization before issuing tokens.
  */
 
 import Cookies from "js-cookie";
-// import useApiPost from "../postData";
 
 interface LiveKitTokenRequest {
   roomName: string;
-  participantName: string;
+  userId: string;
   canPublish?: boolean;
   canPublishData?: boolean;
   canSubscribe?: boolean;
@@ -29,20 +28,25 @@ export async function requestLiveKitToken(
     const token = Cookies.get("AegisLive_auth_token");
 
     // Call your backend endpoint to generate the token securely
-    const response = await fetch("/api/livekit/token", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        roomName: data.roomName,
-        participantName: data.participantName,
-        canPublish: data.canPublish ?? true,
-        canPublishData: data.canPublishData ?? true,
-        canSubscribe: data.canSubscribe ?? true,
-      }),
-    });
+    // This endpoint should use AccessToken from livekit-server-sdk
+    const response = await fetch(
+  `${process.env.NEXT_PUBLIC_API_URL}/livekit/ll`,
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      roomName: data.roomName,
+      userId: data.userId,
+      canPublish: data.canPublish ?? true,
+      canPublishData: data.canPublishData ?? true,
+      canSubscribe: data.canSubscribe ?? true,
+    }),
+  }
+);
+
 
     if (!response.ok) {
       throw new Error(`Failed to get LiveKit token: ${response.statusText}`);

@@ -5,6 +5,7 @@ import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchBlockedUsers } from "@/app/store/api/getBlockedList";
 import { BlockedList, BlockUnblockResponse } from "@/app/types/ResTypes";
 import useApiPost from "@/app/hooks/postData";
+import { convertUrlToDomain } from "@/app/utils/convertMediaUrl";
 import { toast } from "react-toastify";
 
 export default function BlockedListPage() {
@@ -92,7 +93,7 @@ export default function BlockedListPage() {
               >
                 <div className="flex gap-3">
                   <Image
-                    src={user.profile_pic}
+                    src={convertUrlToDomain(user.profile_pic) || "/default-avatar.svg"}
                     alt={user.first_name}
                     className="h-12 w-12 object-cover rounded-full"
                     width={48}

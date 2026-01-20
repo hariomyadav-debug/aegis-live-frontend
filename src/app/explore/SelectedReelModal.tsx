@@ -20,6 +20,7 @@ import { useRouter } from "next/navigation";
 import { setHashtag, setUserId } from "../store/Slice/UserIdHashtagIdSlice";
 import { Reel } from "../types/Reels";
 import Cookies from "js-cookie";
+import { convertUrlToDomain, getImageUrl } from "../utils/convertMediaUrl";
 
 interface ReelDetailsModalProps {
   setReels: React.Dispatch<React.SetStateAction<Reel[]>>;
@@ -243,7 +244,7 @@ const ReelDetailsModal = ({ setReels }: ReelDetailsModalProps) => {
         <div className="sm:w-7/10 bg-dark relative sm:block hidden">
           {reel?.Media?.length > 0 ? (
             <video
-              src={reel.Media[0].media_location}
+              src={convertUrlToDomain(reel.Media[0].media_location)}
               autoPlay
               muted
               className="w-full h-full object-contain"
@@ -269,7 +270,7 @@ const ReelDetailsModal = ({ setReels }: ReelDetailsModalProps) => {
               {/*  */}
               <div className="flex items-center gap-3">
                 <Image
-                  src={reel?.User?.profile_pic || "/default-avatar.svg"}
+                  src={getImageUrl(convertUrlToDomain(reel?.User?.profile_pic))}
                   alt={reel?.User?.user_name || "User"}
                   width={40}
                   height={40}

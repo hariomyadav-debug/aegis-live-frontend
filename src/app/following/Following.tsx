@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import Image from "next/image";
 import Cookies from "js-cookie";
+import { convertUrlToDomain, getImageUrl } from "../utils/convertMediaUrl";
 
 function Following() {
   const { postData, loading } = useApiPost();
@@ -154,7 +155,7 @@ function Following() {
             >
               {firstSocial && firstSocial.Media?.[0]?.media_location ? (
                 <video
-                  src={firstSocial.Media[0].media_location}
+                  src={convertUrlToDomain(firstSocial.Media[0].media_location)}
                   className="h-full w-full object-cover"
                   playsInline
                   autoPlay
@@ -172,7 +173,7 @@ function Following() {
                   onClick={() => handleUserRoute(user.user_id)}
                 >
                   <Image
-                    src={user.profile_pic || "/default-avatar.png"}
+                    src={getImageUrl(convertUrlToDomain(user.profile_pic), "/default-avatar.png")}
                     className="w-8 h-8 rounded-full border border-primary"
                     alt="profile"
                     width={20}

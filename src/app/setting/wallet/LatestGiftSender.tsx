@@ -5,6 +5,7 @@ import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import Cookies from "js-cookie";
 import RoundedShimmer from "@/app/components/Shimmer/RoundedShimmer";
+import { convertUrlToDomain } from "@/app/utils/convertMediaUrl";
 
 interface Sender {
   sender_id: number;
@@ -79,7 +80,7 @@ function LatestGiftSender() {
                 className="flex flex-col gap-1 px-2 items-center flex-shrink-0"
               >
                 <Image
-                  src={sender.profile_pic}
+                  src={convertUrlToDomain(sender.profile_pic) || "/extra/profilePic.png"}
                   alt={sender.user_name}
                   width={45}
                   height={45}

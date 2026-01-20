@@ -8,6 +8,7 @@ import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
 
 import CustomDialog from "../components/CustomDialog";
+import { convertUrlToDomain, getImageUrl } from "../utils/convertMediaUrl";
 import { hideModal } from "@/app/store/Slice/ModalsSlice";
 import { setUserId } from "../store/Slice/UserIdHashtagIdSlice";
 import { useAppDispatch, useAppSelector } from "@/app/utils/hooks";
@@ -193,7 +194,7 @@ function OtherUserFollowers() {
                     >
                       <div className="rounded-full w-[40px] h-[40px] overflow-hidden bg-gray-200">
                         <Image
-                          src={user.profile_pic || "/default-avatar.svg"}
+                          src={getImageUrl(convertUrlToDomain(user.profile_pic), "/default-avatar.svg")}
                           className="w-full h-full object-cover"
                           alt={user.user_name || "user"}
                           width={40}

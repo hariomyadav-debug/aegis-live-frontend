@@ -9,6 +9,7 @@ import SettingSidebar from "./setting/SettingSidebar";
 import { Toaster } from "react-hot-toast";
 import { ToastContainer } from "react-toastify";
 import { AnimatePresence } from "framer-motion";
+import { LiveKitProvider } from "./context/LiveKitContext";
 
 export default function LayoutContent({
   children,
@@ -37,52 +38,50 @@ export default function LayoutContent({
 
 
   return (
-    <>
-      <DialogContainer />
-      {!isNotFound && <Header />}
+    <LiveKitProvider>
+      <>
+        <DialogContainer />
+        {!isNotFound && <Header />}
 
-      <div className="flex">
-        {!isNotFound && (
-          <>
-            <div className={`${isSettingsPage ? "flex" : ""}`}>
-              <Sidebar key="main" onNavigate={() => {}} />
-              {isSettingsPage && (
-                <div className="lg:pl-[270px] hidden sm:block">
-                  <SettingSidebar
-                    key="settings"
-                    onBack={() => history.back()}
-                  />
-                </div>
-              )}
-            </div>
-          </>
-        )}
+        <div className="flex">
+          {!isNotFound && (
+            <>
+              <div className={`${isSettingsPage ? "flex" : ""}`}>
+                <Sidebar key="main" onNavigate={() => {}} />
+                {isSettingsPage && (
+                  <div className="lg:pl-[270px] hidden sm:block">
+                    <SettingSidebar
+                      key="settings"
+                      onBack={() => history.back()}
+                    />
+                  </div>
+                )}
+              </div>
+            </>
+          )}
 
-        <main
-          className={`flex-1 ${
-            !isNotFound && !isSettingsPage ? "lg:ml-[270px]" : ""
-          }`}
-        >
-          {children}
-        </main>
-      </div>
+          <main
+            className={`flex-1 ${
+              !isNotFound && !isSettingsPage ? "lg:ml-[270px]" : ""
+            }`}
+          >
+            {children}
+          </main>
+        </div>
 
-      <Toaster position="bottom-right" reverseOrder={false} />
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-        hideProgressBar={true}
-        newestOnTop
-        closeOnClick
-        rtl={false}
-        draggable
-        pauseOnHover
-        theme="dark"
-        closeButton={true}
-        limit={3}
-        toastStyle={{ background: "#1e293b", color: "#fff" }}
-      />
-      
-    </>
+        <Toaster position="bottom-right" reverseOrder={false} />
+        <ToastContainer
+          position="top-right"
+          autoClose={3000}
+          hideProgressBar={true}
+          newestOnTop
+          closeOnClick
+          rtl={false}
+          draggable
+          pauseOnHover
+          theme="dark"
+        />
+      </>
+    </LiveKitProvider>
   );
 }

@@ -13,6 +13,7 @@ import Image from "next/image";
 import { FindUserRes, SendMessageRes, UserRecord } from "../types/ResTypes";
 import { setReelSharedTrue } from "../store/Slice/handleCommentCount";
 import CustomDialog from "../components/CustomDialog";
+import { convertUrlToDomain, getImageUrl } from "../utils/convertMediaUrl";
 
 function ShareReel() {
   const open = useAppSelector((state) => state.modals.ShareReel);
@@ -180,7 +181,7 @@ function ShareReel() {
                   >
                     <div className="rounded-full w-[40px] h-[40px] overflow-hidden bg-gray-200">
                       <Image
-                        src={account.profile_pic || "/default-avatar.png"}
+                        src={getImageUrl(convertUrlToDomain(account.profile_pic), "/default-avatar.png")}
                         alt={account.user_name}
                         className="w-full h-full object-cover"
                         width={60}

@@ -18,6 +18,7 @@ import { SendGiftRes } from "../types/Gift";
 import useApiPost from "../hooks/postData";
 import { toast } from "react-toastify";
 import { clearUserId } from "../store/Slice/UserIdHashtagIdSlice";
+import { convertUrlToDomain } from "../utils/convertMediaUrl";
 import { clearSelectedReel } from "../store/Slice/SelectedReelDetail";
 import { useUserProfile } from "../store/api/updateUser";
 
@@ -134,7 +135,7 @@ function SendGift() {
                     }`}
                 >
                   <Image
-                    src={gift.gift_thumbnail || "/home/gift.png"}
+                    src={convertUrlToDomain(gift.gift_thumbnail) || "/home/gift.png"}
                     alt={gift.name}
                     width={60}
                     height={60}
