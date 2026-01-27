@@ -7,19 +7,20 @@ import {
 } from "../store/Slice/LiveSlice";
 import { Dialog } from "@mui/material";
 import { hideModal } from "../store/Slice/ModalsSlice";
-import VideoPlayer from "../components/VideoPlayer";
 import LiveLikeComment from "./LiveLikeComment";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { socketInstance } from "../socket/socket";
 import useLiveKit from "../hooks/useLiveKit";
 import usePeerId from "../hooks/usePeerId";
 import { requestLiveKitToken } from "../hooks/useLiveKitToken";
 import { useLiveKitRoom } from "../context/LiveKitContext";
+import LiveKitVideo from "../components/LiveKitVideo";
 import Cookies from "js-cookie";
 import { IoIosArrowBack } from "react-icons/io";
 import Image from "next/image";
 import { AiOutlineEye } from "react-icons/ai";
 import { JoinLive } from "../types/LiveReels";
+import { RemoteParticipant } from "livekit-client";
 
 function OpenLiveVideo() {
   const open = useAppSelector((state) => state.modals.LivePopup);
@@ -32,21 +33,44 @@ function OpenLiveVideo() {
   const socket = socketInstance();
   const { participantName, isInitialized } = useLiveKit();
   const peerId = usePeerId();
-  const { connectToRoom, disconnectFromRoom, isConnected } = useLiveKitRoom();
+  const { room, connectToRoom, disconnectFromRoom, isConnected, participants } = useLiveKitRoom();
   const MyUserId = Cookies.get("AegisLive_user_id");
   const [isConnecting, setIsConnecting] = useState(false);
 
+  // Refs to prevent continuous API calls
+  const isConnectingRef = useRef(false);
+  const connectionAttemptRef = useRef<string | null>(null);
+
   // Handle LiveKit connection when dialog opens
   useEffect(() => {
-    if (!open || !selectedLive || !socket_room_id || !peerId || !isInitialized) return;
+    // Validate all required params before proceeding
+    if (!open || !selectedLive || !socket_room_id || !peerId || !isInitialized) {
+      return;
+    }
+
+    // Create a unique connection identifier to prevent duplicate calls
+    const connectionId = `${socket_room_id}-${peerId}-${MyUserId}`;
+
+    // Prevent duplicate connection attempts
+    if (isConnectingRef.current && connectionAttemptRef.current === connectionId) {
+      return;
+    }
+
+    // Check if already connected to this room
+    if (isConnected && connectionAttemptRef.current === connectionId) {
+      return;
+    }
 
     const connectToLiveKit = async () => {
       try {
+        // Double-check before making API call
+        if (isConnectingRef.current) {
+          return;
+        }
+
+        isConnectingRef.current = true;
+        connectionAttemptRef.current = connectionId;
         setIsConnecting(true);
-
-       
-
-        
 
         // Request token from backend
         const tokenResponse = await requestLiveKitToken({
@@ -54,21 +78,31 @@ function OpenLiveVideo() {
           userId: MyUserId || "anonymous",
         });
 
+        // Validate token was received
+        if (!tokenResponse?.token) {
+          throw new Error("Invalid token response");
+        }
+
         // Connect to LiveKit room
         await connectToRoom(socket_room_id, peerId, tokenResponse.token);
 
-        // Emit join_live event via socket
-        socket.emit("join_live", {
-          socket_room_id,
-          user_id: MyUserId,
-          peer_id: peerId,
-        });
+        // Emit join_live event via socket (only if socket is connected)
+        if (socket?.connected) {
+          console.log("📡 Emitting join_live event:", {
+            socket_room_id,
+            user_id: MyUserId,
+          });
+          socket.emit("join_live", {
+            socket_room_id,
+            user_id: MyUserId,
+          });
+        }
 
         setIsConnecting(false);
       } catch (error) {
-         console.log(socket_room_id,"lokeshhhs");
-        console.log(MyUserId,"ettsttsts");
         console.error("Failed to connect to LiveKit:", error);
+        isConnectingRef.current = false;
+        connectionAttemptRef.current = null;
         setIsConnecting(false);
       }
     };
@@ -84,11 +118,18 @@ function OpenLiveVideo() {
 
     return () => {
       socket.off("join_live", handleJoinLive);
+      // Reset refs on cleanup
+      isConnectingRef.current = false;
     };
-  }, [open, selectedLive, socket_room_id, peerId, isInitialized, socket, MyUserId, dispatch, connectToRoom]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, selectedLive, socket_room_id, peerId, isInitialized, MyUserId, dispatch, isConnected]);
 
   // Handle dialog close and disconnect
   const handleClose = async () => {
+    // Reset connection refs to allow fresh connection on next open
+    isConnectingRef.current = false;
+    connectionAttemptRef.current = null;
+    
     await disconnectFromRoom();
     dispatch(hideModal("LivePopup"));
     dispatch(clearSelectedLive());
@@ -113,21 +154,24 @@ function OpenLiveVideo() {
       BackdropProps={{ sx: { background: "#000000BD" } }}
     >
       <div className="h-[800px] bg-dark sm:block hidden relative rounded-lg">
-        {selectedLive ? (
-          <VideoPlayer
-            src={selectedLive.Live_hosts[0].peer_id}
-            autoPlay
-            height="h-[800px]"
+        {isConnected && room ? (
+          <LiveKitVideo
+            room={room}
+            participants={participants as RemoteParticipant[]}
+            isConnected={isConnected}
           />
         ) : (
-          <p className="text-primary p-4">No live selected</p>
+          <div className="flex items-center justify-center w-full h-full text-primary">
+            <p>{isConnecting ? "Connecting to live..." : "Unable to connect"}</p>
+          </div>
         )}
+        
         {/* live user details */}
-        <div className="absolute top-3 flex justify-between w-full">
+        <div className="absolute top-3 flex justify-between w-full z-10">
           <div className="p-2 flex gap-3 place-items-center">
             {/* back button */}
             <IoIosArrowBack
-              className="text-primary text-lg drop-shadow-[0_1px_2px_rgba(0,0,0,3)]"
+              className="text-primary text-lg drop-shadow-[0_1px_2px_rgba(0,0,0,3)] cursor-pointer"
               onClick={handleClose}
             />
 
@@ -144,7 +188,7 @@ function OpenLiveVideo() {
                 />
               </div>
               <p className="text-sm text-primary inline-block drop-shadow-[0_1px_2px_rgba(0,0,0,3)]">
-                {liveUser?.User.user_name}
+                {liveUser?.User?.user_name}
               </p>
             </div>
           </div>

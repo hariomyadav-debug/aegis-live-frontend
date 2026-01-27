@@ -20,6 +20,7 @@ export default function LayoutContent({
   const router = useRouter();
   const isSettingsPage = pathname.startsWith("/setting");
   const isNotFound = pathname === "/not-found";
+  const isBroadcast = pathname.startsWith("/live/broadcast");
 
   // ✅ Redirect logic here
  useEffect(() => {
@@ -41,10 +42,10 @@ export default function LayoutContent({
     <LiveKitProvider>
       <>
         <DialogContainer />
-        {!isNotFound && <Header />}
+        {!isNotFound && !isBroadcast && <Header />}
 
         <div className="flex">
-          {!isNotFound && (
+          {!isNotFound && !isBroadcast && (
             <>
               <div className={`${isSettingsPage ? "flex" : ""}`}>
                 <Sidebar key="main" onNavigate={() => {}} />
@@ -62,7 +63,7 @@ export default function LayoutContent({
 
           <main
             className={`flex-1 ${
-              !isNotFound && !isSettingsPage ? "lg:ml-[270px]" : ""
+              !isNotFound && !isSettingsPage && !isBroadcast ? "lg:ml-[270px]" : ""
             }`}
           >
             {children}

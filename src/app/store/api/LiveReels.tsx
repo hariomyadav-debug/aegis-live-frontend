@@ -1,5 +1,6 @@
 
-import { LiveList } from "@/app/types/LiveReels";
+
+import { LiveList, LiveRecord } from "@/app/types/LiveReels";
 import useApiPost from "@/app/hooks/postData";
 
 // custom fetch function for live reels

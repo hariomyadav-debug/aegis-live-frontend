@@ -25,7 +25,21 @@ export async function requestLiveKitToken(
   data: LiveKitTokenRequest
 ): Promise<LiveKitTokenResponse> {
   try {
+    // ✅ Validate input data
+    if (!data.roomName || !data.roomName.trim()) {
+      throw new Error("Room name is required");
+    }
+
+    if (!data.userId || !data.userId.trim()) {
+      throw new Error("User ID is required");
+    }
+
     const token = Cookies.get("AegisLive_auth_token");
+
+    // ✅ Validate auth token exists
+    if (!token || !token.trim()) {
+      throw new Error("Authentication token is missing");
+    }
 
     // Call your backend endpoint to generate the token securely
     // This endpoint should use AccessToken from livekit-server-sdk
@@ -38,8 +52,8 @@ export async function requestLiveKitToken(
       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({
-      roomName: data.roomName,
-      userId: data.userId,
+      roomName: data.roomName.trim(),
+      userId: data.userId.trim(),
       canPublish: data.canPublish ?? true,
       canPublishData: data.canPublishData ?? true,
       canSubscribe: data.canSubscribe ?? true,
@@ -52,7 +66,14 @@ export async function requestLiveKitToken(
       throw new Error(`Failed to get LiveKit token: ${response.statusText}`);
     }
 
-    return await response.json();
+    const responseData = await response.json();
+
+    // ✅ Validate response contains required token
+    if (!responseData.token || !responseData.token.trim()) {
+      throw new Error("Invalid response: token is missing or empty");
+    }
+
+    return responseData;
   } catch (error) {
     console.error("Error requesting LiveKit token:", error);
     throw error;

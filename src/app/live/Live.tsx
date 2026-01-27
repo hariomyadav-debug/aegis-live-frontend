@@ -1,18 +1,18 @@
 "use client";
 import Image from "next/image";
-import React from "react";
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { AiOutlineEye } from "react-icons/ai";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useLiveApi } from "../store/api/LiveReels";
 import { LiveList, LiveRecord } from "../types/LiveReels";
 import VideoPlayer from "../components/VideoPlayer";
-import { useAppDispatch } from "../utils/hooks";
-import { showModal } from "../store/Slice/ModalsSlice";
-import { setSelectedLive, setLiveData } from "../store/Slice/LiveSlice";
+import StartLiveDialog from "./StartLiveDialog";
 
 function Live() {
-  const dispatch = useAppDispatch();
+  const router = useRouter();
   const { fetchLive } = useLiveApi();
+  const [startLiveOpen, setStartLiveOpen] = useState(false);
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useInfiniteQuery<LiveList, Error>({
@@ -50,9 +50,16 @@ function Live() {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <h2 className="px-4 text-xl text-dark font-semibold 2xl:pt-8 pt-3">
-        Live
-      </h2>
+      {/* Header with Start Live Button */}
+      <div className="flex justify-between items-center px-4 2xl:pt-8 pt-3 mb-4">
+        <h2 className="text-xl text-dark font-semibold">Live</h2>
+        <button
+          onClick={() => setStartLiveOpen(true)}
+          className="px-6 py-2.5 bg-green hover:bg-green text-grey font-medium rounded-lg transition flex items-center gap-2 hover:cursor-pointer"
+        >
+          <span>🎬</span> Start Live
+        </button>
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4 p-4">
         {isLoading ? (
@@ -78,14 +85,8 @@ function Live() {
               <div
                 className="cursor-pointer justify-center items-center flex"
                 onClick={() => {
-                  dispatch(setSelectedLive(item));
-                  dispatch(
-                    setLiveData({
-                      socket_room_id: item.socket_room_id,
-                      user_id: item.Live_hosts[0].user_id,
-                    })
-                  );
-                  dispatch(showModal("LivePopup"));
+                  // Navigate to full-page live stream viewer
+                  router.push(`/live/${item.socket_room_id}`);
                 }}
               >
                 <VideoPlayer
@@ -152,6 +153,20 @@ function Live() {
           Loading more...
         </div>
       )}
+
+      {/* Start Live Dialog */}
+      <StartLiveDialog
+        open={startLiveOpen}
+        onClose={() => setStartLiveOpen(false)}
+        onStartLive={(data) => {
+          setStartLiveOpen(false);
+          // Navigate to broadcast page with live data
+          const searchParams = new URLSearchParams();
+          searchParams.set("title", data.title);
+          searchParams.set("liveType", data.liveType);
+          router.push(`/live/broadcast?${searchParams.toString()}`);
+        }}
+      />
     </div>
   );
 }
