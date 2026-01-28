@@ -219,13 +219,13 @@ export function LiveKitProvider({ children }: { children: React.ReactNode }) {
         const newRoom = new Room(options);
         roomRef.current = newRoom;
 
-        // Connect to room
+        // Connect to room (options unchanged from pre-chat behavior)
         const livekitUrl = process.env.NEXT_PUBLIC_LIVEKIT_URL || 'wss://livekit.aegislive.com';
         console.log('🔌 Connecting to LiveKit URL:', livekitUrl);
         console.log('🎯 Room name:', roomName);
         console.log('👤 User name:', userName);
-        
-        await newRoom.connect(livekitUrl, token);
+
+        await newRoom.connect(livekitUrl, token, { autoSubscribe: true });
 
         console.log('✅ Connected successfully!');
         console.log('   Local participant:', newRoom.localParticipant?.identity);
@@ -248,7 +248,7 @@ export function LiveKitProvider({ children }: { children: React.ReactNode }) {
               remoteMap.forEach((participant: RemoteParticipant) => {
                 console.log(`   👤 Remote: ${participant.identity}`);
                 console.log(`      Connection quality: ${participant.connectionQuality}`);
-                
+
                 // Check for tracks
                 const pubs = participant.trackPublications;
                 console.log(`      Track publications: ${pubs.size}`);

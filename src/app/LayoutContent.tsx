@@ -21,31 +21,32 @@ export default function LayoutContent({
   const isSettingsPage = pathname.startsWith("/setting");
   const isNotFound = pathname === "/not-found";
   const isBroadcast = pathname.startsWith("/live/broadcast");
+  const isLiveViewer = pathname.startsWith("/live/") && !isBroadcast; // Add this line
 
   // ✅ Redirect logic here
- useEffect(() => {
-  const token = Cookies.get("AegisLive_auth_token");
+  useEffect(() => {
+    const token = Cookies.get("AegisLive_auth_token");
 
-  const publicRoutes = ["/", "/not-found"];
-  const isPublicRoute = publicRoutes.includes(pathname);
+    const publicRoutes = ["/", "/not-found"];
+    const isPublicRoute = publicRoutes.includes(pathname);
 
-  if (!token && !isPublicRoute) {
-    if (pathname !== "/") {
-      router.replace("/");
+    if (!token && !isPublicRoute) {
+      if (pathname !== "/") {
+        router.replace("/");
+      }
     }
-  }
-}, [pathname]);
-
-
+  }, [pathname]);
 
   return (
     <LiveKitProvider>
       <>
         <DialogContainer />
-        {!isNotFound && !isBroadcast && <Header />}
+        {/* Hide Header for not-found, broadcast, and live viewer pages */}
+        {!isNotFound && !isBroadcast && !isLiveViewer && <Header />}
 
         <div className="flex">
-          {!isNotFound && !isBroadcast && (
+          {/* Hide Sidebar for not-found, broadcast, and live viewer pages */}
+          {!isNotFound && !isBroadcast && !isLiveViewer && (
             <>
               <div className={`${isSettingsPage ? "flex" : ""}`}>
                 <Sidebar key="main" onNavigate={() => {}} />
@@ -63,7 +64,7 @@ export default function LayoutContent({
 
           <main
             className={`flex-1 ${
-              !isNotFound && !isSettingsPage && !isBroadcast ? "lg:ml-[270px]" : ""
+              !isNotFound && !isSettingsPage && !isBroadcast && !isLiveViewer ? "lg:ml-[270px]" : ""
             }`}
           >
             {children}

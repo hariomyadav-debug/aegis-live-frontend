@@ -85,7 +85,7 @@ function Live() {
               <div
                 className="cursor-pointer justify-center items-center flex"
                 onClick={() => {
-                  // Navigate to full-page live stream viewer
+                  // Must use same socket_room_id as broadcaster (from start_live) so chat and messages work
                   router.push(`/live/${item.socket_room_id}`);
                 }}
               >
